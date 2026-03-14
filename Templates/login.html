@@ -1,0 +1,1001 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sistema CRUD con Autenticación</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        :root {
+            --color-beige: #f5f5dc;
+            --color-beige-dark: #e6e6c8;
+            --color-black: #1a1a1a;
+            --color-black-light: #2d2d2d;
+            --color-gray: #4a4a4a;
+            --color-success: #4CAF50;
+            --color-warning: #ff9800;
+            --color-error: #f44336;
+            --color-info: #2196F3;
+        }
+
+        body {
+            background-color: var(--color-beige);
+            color: var(--color-black);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        /* Header */
+        header {
+            background-color: var(--color-black);
+            color: var(--color-beige);
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .logo i {
+            font-size: 2.5rem;
+            color: var(--color-beige);
+        }
+
+        .logo h1 {
+            font-size: 1.8rem;
+        }
+
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .user-info span {
+            font-weight: 600;
+        }
+
+        /* Botones */
+        button {
+            background-color: var(--color-black);
+            color: var(--color-beige);
+            border: none;
+            padding: 10px 20px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+
+        button:hover {
+            background-color: var(--color-gray);
+            transform: translateY(-2px);
+        }
+
+        button.btn-success {
+            background-color: var(--color-success);
+        }
+
+        button.btn-warning {
+            background-color: var(--color-warning);
+        }
+
+        button.btn-error {
+            background-color: var(--color-error);
+        }
+
+        button.btn-info {
+            background-color: var(--color-info);
+        }
+
+        /* Formularios de autenticación */
+        .auth-container {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 70vh;
+        }
+
+        .auth-box {
+            background-color: var(--color-beige-dark);
+            padding: 40px;
+            border-radius: 10px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+            width: 100%;
+            max-width: 450px;
+        }
+
+        .auth-box h2 {
+            text-align: center;
+            margin-bottom: 30px;
+            color: var(--color-black);
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+        }
+
+        .form-group input {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid var(--color-black);
+            border-radius: 5px;
+            background-color: var(--color-beige);
+            font-size: 1rem;
+        }
+
+        .form-group input:focus {
+            outline: none;
+            border-color: var(--color-gray);
+        }
+
+        .auth-switch {
+            text-align: center;
+            margin-top: 20px;
+            font-size: 0.9rem;
+        }
+
+        .auth-switch a {
+            color: var(--color-black);
+            font-weight: 600;
+            text-decoration: none;
+            border-bottom: 1px dotted var(--color-black);
+            cursor: pointer;
+        }
+
+        .error-message {
+            color: var(--color-error);
+            font-size: 0.9rem;
+            margin-top: 5px;
+            display: none;
+        }
+
+        .success-message {
+            color: var(--color-success);
+            font-size: 0.9rem;
+            margin-top: 5px;
+            display: none;
+        }
+
+        /* Contenido principal */
+        .main-content {
+            background-color: var(--color-beige-dark);
+            border-radius: 10px;
+            padding: 30px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        }
+
+        .section-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+            padding-bottom: 15px;
+            border-bottom: 2px solid var(--color-black);
+        }
+
+        .section-header h2 {
+            font-size: 1.8rem;
+        }
+
+        /* Tabla de elementos */
+        .table-container {
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+        }
+
+        table thead {
+            background-color: var(--color-black);
+            color: var(--color-beige);
+        }
+
+        table th, table td {
+            padding: 15px;
+            text-align: left;
+        }
+
+        table tbody tr {
+            border-bottom: 1px solid var(--color-black-light);
+        }
+
+        table tbody tr:hover {
+            background-color: rgba(0, 0, 0, 0.05);
+        }
+
+        .actions {
+            display: flex;
+            gap: 10px;
+        }
+
+        .actions button {
+            padding: 8px 12px;
+            font-size: 0.9rem;
+        }
+
+        /* Modal */
+        .modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.7);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+        }
+
+        .modal-content {
+            background-color: var(--color-beige);
+            padding: 30px;
+            border-radius: 10px;
+            width: 90%;
+            max-width: 500px;
+            position: relative;
+        }
+
+        .close-modal {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            background: none;
+            border: none;
+            font-size: 1.5rem;
+            color: var(--color-black);
+            cursor: pointer;
+            padding: 0;
+            width: 30px;
+            height: 30px;
+        }
+
+        .modal-header {
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid var(--color-black);
+        }
+
+        /* Footer */
+        footer {
+            text-align: center;
+            margin-top: 30px;
+            padding: 20px;
+            color: var(--color-gray);
+            font-size: 0.9rem;
+        }
+
+        /* Mensajes de alerta */
+        .alert {
+            padding: 15px;
+            border-radius: 5px;
+            margin-bottom: 20px;
+            display: none;
+        }
+
+        .alert-success {
+            background-color: rgba(76, 175, 80, 0.2);
+            color: var(--color-success);
+            border-left: 5px solid var(--color-success);
+        }
+
+        .alert-error {
+            background-color: rgba(244, 67, 54, 0.2);
+            color: var(--color-error);
+            border-left: 5px solid var(--color-error);
+        }
+
+        /* Responsividad */
+        @media (max-width: 768px) {
+            .auth-box {
+                padding: 30px 20px;
+            }
+
+            .section-header {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 15px;
+            }
+
+            .actions {
+                flex-direction: column;
+            }
+
+            header {
+                flex-direction: column;
+                gap: 20px;
+                text-align: center;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <header id="app-header" class="hidden">
+            <div class="logo">
+                <i class="fas fa-database"></i>
+                <h1>Sistema CRUD</h1>
+            </div>
+            <div class="user-info">
+                <span id="username-display">Usuario</span>
+                <button id="logout-btn">Cerrar Sesión</button>
+            </div>
+        </header>
+
+        <!-- Contenedor de autenticación -->
+        <div id="auth-container" class="auth-container">
+            <div class="auth-box">
+                <h2 id="auth-title">Iniciar Sesión</h2>
+                <div id="auth-alert" class="alert alert-error hidden"></div>
+                
+                <form id="auth-form">
+                    <div class="form-group" id="name-field" style="display: none;">
+                        <label for="name">Nombre completo</label>
+                        <input type="text" id="name" name="name">
+                        <div class="error-message" id="name-error"></div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="email">Correo electrónico</label>
+                        <input type="email" id="email" name="email">
+                        <div class="error-message" id="email-error"></div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="password">Contraseña</label>
+                        <input type="password" id="password" name="password">
+                        <div class="error-message" id="password-error"></div>
+                    </div>
+                    
+                    <div class="form-group" id="confirm-password-field" style="display: none;">
+                        <label for="confirm-password">Confirmar contraseña</label>
+                        <input type="password" id="confirm-password" name="confirm-password">
+                        <div class="error-message" id="confirm-password-error"></div>
+                    </div>
+                    
+                    <button type="submit" id="auth-submit-btn">Iniciar Sesión</button>
+                </form>
+                
+                <div class="auth-switch">
+                    ¿No tienes una cuenta? 
+                    <a id="switch-to-register">Regístrate aquí</a>
+                    <span id="switch-to-login" style="display: none;">¿Ya tienes una cuenta? 
+                        <a>Inicia sesión aquí</a>
+                    </span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Contenido principal (CRUD) -->
+        <div id="main-content" class="main-content hidden">
+            <div id="alert-container"></div>
+            
+            <div class="section-header">
+                <h2><i class="fas fa-list"></i> Gestión de Productos</h2>
+                <button id="add-item-btn">
+                    <i class="fas fa-plus"></i> Agregar Producto
+                </button>
+            </div>
+            
+            <div class="table-container">
+                <table id="items-table">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Nombre</th>
+                            <th>Descripción</th>
+                            <th>Precio</th>
+                            <th>Categoría</th>
+                            <th>Acciones</th>
+                        </tr>
+                    </thead>
+                    <tbody id="items-table-body">
+                        <!-- Los elementos se agregarán dinámicamente -->
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Modal para agregar/editar elementos -->
+        <div id="item-modal" class="modal hidden">
+            <div class="modal-content">
+                <button class="close-modal" id="close-modal">&times;</button>
+                <div class="modal-header">
+                    <h2 id="modal-title">Agregar Producto</h2>
+                </div>
+                <form id="item-form">
+                    <input type="hidden" id="item-id" value="">
+                    
+                    <div class="form-group">
+                        <label for="item-name">Nombre del producto</label>
+                        <input type="text" id="item-name" name="item-name" required>
+                        <div class="error-message" id="item-name-error"></div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="item-description">Descripción</label>
+                        <input type="text" id="item-description" name="item-description">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="item-price">Precio ($)</label>
+                        <input type="number" id="item-price" name="item-price" step="0.01" min="0" required>
+                        <div class="error-message" id="item-price-error"></div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="item-category">Categoría</label>
+                        <select id="item-category" name="item-category">
+                            <option value="Electrónica">Electrónica</option>
+                            <option value="Ropa">Ropa</option>
+                            <option value="Hogar">Hogar</option>
+                            <option value="Alimentos">Alimentos</option>
+                            <option value="Otros">Otros</option>
+                        </select>
+                    </div>
+                    
+                    <div class="form-group">
+                        <button type="submit" id="save-item-btn">Guardar Producto</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+      <footer>
+            <p>Sistema CRUD con autenticación - Desarrollado con JavaScript</p>
+            
+            <div id="practica-dom" style="margin-top: 20px; padding: 15px; border: 1px dashed #4a4a4a; border-radius: 8px;">
+                <p style="font-weight: bold; color: var(--color-black-light);">Laboratorio de Manipulación del DOM</p>
+                <button id="btn-crear-elemento" type="button" style="padding: 5px 10px; cursor: pointer; margin-bottom: 10px;">
+                    <i class="fas fa-plus-circle"></i> Crear Nuevo Nodo
+                </button>
+                <div id="contenedor-dinamico">
+                    </div>
+            </div>
+        </footer>
+    </div> 
+
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+        const loginForm = document.getElementById('auth-form');
+        if (loginForm) {
+            loginForm.addEventListener('submit', async (e) => {
+                e.preventDefault();
+                // ... lógica de fetch('/login') que vimos antes
+            });
+        }
+    });
+
+        // Inicialización de la aplicación
+        document.addEventListener('DOMContentLoaded', () => {
+            initApp();
+            setupEventListeners();
+            loadItemsFromStorage();
+        });
+
+        // Inicializar la aplicación
+        function initApp() {
+            // Verificar si hay un usuario logueado en localStorage
+            const savedUser = localStorage.getItem('currentUser');
+            if (savedUser) {
+                appState.currentUser = JSON.parse(savedUser);
+                appState.isLoggedIn = true;
+                showMainApp();
+            } else {
+                showAuth();
+            }
+        }
+
+        // Configurar event listeners
+        function setupEventListeners() {
+            // Autenticación
+            elements.switchToRegister.addEventListener('click', switchToRegister);
+            elements.switchToLogin.querySelector('a').addEventListener('click', switchToLogin);
+            elements.authForm.addEventListener('submit', handleAuthSubmit);
+            elements.logoutBtn.addEventListener('click', handleLogout);
+            
+            // CRUD
+            elements.addItemBtn.addEventListener('click', () => openItemModal());
+            elements.closeModal.addEventListener('click', () => closeItemModal());
+            elements.itemForm.addEventListener('submit', handleItemSubmit);
+            
+            // Cerrar modal haciendo clic fuera
+            elements.itemModal.addEventListener('click', (e) => {
+                if (e.target === elements.itemModal) {
+                    closeItemModal();
+                }
+            });
+        }
+
+        // Cambiar a modo registro
+        function switchToRegister() {
+            appState.isRegisterMode = true;
+            elements.authTitle.textContent = 'Registrarse';
+            elements.authSubmitBtn.textContent = 'Registrarse';
+            elements.nameField.style.display = 'block';
+            elements.confirmPasswordField.style.display = 'block';
+            elements.switchToRegister.style.display = 'none';
+            elements.switchToLogin.style.display = 'block';
+            clearAuthErrors();
+        }
+
+        // Cambiar a modo inicio de sesión
+        function switchToLogin() {
+            appState.isRegisterMode = false;
+            elements.authTitle.textContent = 'Iniciar Sesión';
+            elements.authSubmitBtn.textContent = 'Iniciar Sesión';
+            elements.nameField.style.display = 'none';
+            elements.confirmPasswordField.style.display = 'none';
+            elements.switchToRegister.style.display = 'block';
+            elements.switchToLogin.style.display = 'none';
+            clearAuthErrors();
+        }
+
+        // Manejar envío del formulario de autenticación
+        function handleAuthSubmit(e) {
+            e.preventDefault();
+            clearAuthErrors();
+            
+            const email = document.getElementById('email').value.trim();
+            const password = document.getElementById('password').value.trim();
+            
+            // Validaciones básicas
+            if (!email) {
+                showAuthError('email-error', 'El correo electrónico es obligatorio');
+                return;
+            }
+            
+            if (!validateEmail(email)) {
+                showAuthError('email-error', 'Ingresa un correo electrónico válido');
+                return;
+            }
+            
+            if (!password) {
+                showAuthError('password-error', 'La contraseña es obligatoria');
+                return;
+            }
+            
+            if (appState.isRegisterMode) {
+                // Registro
+                const name = document.getElementById('name').value.trim();
+                const confirmPassword = document.getElementById('confirm-password').value.trim();
+                
+                if (!name) {
+                    showAuthError('name-error', 'El nombre es obligatorio');
+                    return;
+                }
+                
+                if (password.length < 6) {
+                    showAuthError('password-error', 'La contraseña debe tener al menos 6 caracteres');
+                    return;
+                }
+                
+                if (password !== confirmPassword) {
+                    showAuthError('confirm-password-error', 'Las contraseñas no coinciden');
+                    return;
+                }
+                
+                // Registrar usuario
+                registerUser(name, email, password);
+            } else {
+                // Inicio de sesión
+                loginUser(email, password);
+            }
+        }
+
+        // Registrar un nuevo usuario
+        function registerUser(name, email, password) {
+            // Obtener usuarios existentes
+            const users = JSON.parse(localStorage.getItem('users')) || [];
+            
+            // Verificar si el usuario ya existe
+            const existingUser = users.find(user => user.email === email);
+            if (existingUser) {
+                showAuthAlert('error', 'Este correo electrónico ya está registrado');
+                return;
+            }
+            
+            // Crear nuevo usuario
+            const newUser = {
+                id: Date.now(),
+                name,
+                email,
+                password // En una aplicación real, esto debería estar encriptado
+            };
+            
+            // Guardar usuario
+            users.push(newUser);
+            localStorage.setItem('users', JSON.stringify(users));
+            
+            // Iniciar sesión automáticamente
+            loginUser(email, password, '¡Registro exitoso! Ahora puedes usar el sistema.');
+        }
+
+        // Iniciar sesión
+        function loginUser(email, password, successMessage = 'Inicio de sesión exitoso') {
+            // Obtener usuarios
+            const users = JSON.parse(localStorage.getItem('users')) || [];
+            
+            // Buscar usuario
+            const user = users.find(u => u.email === email && u.password === password);
+            
+            if (!user) {
+                showAuthAlert('error', 'Credenciales incorrectas');
+                return;
+            }
+            
+            // Actualizar estado
+            appState.currentUser = { id: user.id, name: user.name, email: user.email };
+            appState.isLoggedIn = true;
+            
+            // Guardar en localStorage
+            localStorage.setItem('currentUser', JSON.stringify(appState.currentUser));
+            
+            // Mostrar mensaje de éxito
+            showAuthAlert('success', successMessage);
+            
+            // Mostrar aplicación principal después de un breve retraso
+            setTimeout(() => {
+                showMainApp();
+            }, 1000);
+        }
+
+        // Cerrar sesión
+        function handleLogout() {
+            // Limpiar estado
+            appState.currentUser = null;
+            appState.isLoggedIn = false;
+            
+            // Eliminar de localStorage
+            localStorage.removeItem('currentUser');
+            
+            // Mostrar formulario de autenticación
+            showAuth();
+            
+            // Mostrar mensaje de confirmación
+            showAlert('success', 'Sesión cerrada correctamente');
+        }
+
+        // Mostrar aplicación principal
+        function showMainApp() {
+            // Ocultar autenticación
+            elements.authContainer.classList.add('hidden');
+            
+            // Mostrar header y contenido principal
+            elements.appHeader.classList.remove('hidden');
+            elements.mainContent.classList.remove('hidden');
+            
+            // Actualizar nombre de usuario
+            elements.usernameDisplay.textContent = appState.currentUser.name;
+            
+            // Cargar elementos
+            renderItems();
+        }
+
+        // Mostrar formulario de autenticación
+        function showAuth() {
+            // Restablecer formulario
+            elements.authForm.reset();
+            clearAuthErrors();
+            
+            // Mostrar autenticación
+            elements.authContainer.classList.remove('hidden');
+            
+            // Ocultar header y contenido principal
+            elements.appHeader.classList.add('hidden');
+            elements.mainContent.classList.add('hidden');
+            
+            // Asegurarse de que esté en modo inicio de sesión
+            if (appState.isRegisterMode) {
+                switchToLogin();
+            }
+        }
+
+        // Mostrar error de autenticación
+        function showAuthError(fieldId, message) {
+            const errorElement = document.getElementById(fieldId);
+            errorElement.textContent = message;
+            errorElement.style.display = 'block';
+        }
+
+        // Limpiar errores de autenticación
+        function clearAuthErrors() {
+            const errorElements = document.querySelectorAll('.error-message');
+            errorElements.forEach(el => {
+                el.textContent = '';
+                el.style.display = 'none';
+            });
+            
+            // Limpiar alerta
+            elements.authAlert.classList.add('hidden');
+            elements.authAlert.textContent = '';
+        }
+
+        // Mostrar alerta de autenticación
+        function showAuthAlert(type, message) {
+            elements.authAlert.textContent = message;
+            elements.authAlert.className = `alert alert-${type}`;
+            elements.authAlert.classList.remove('hidden');
+        }
+
+        // Validar email
+        function validateEmail(email) {
+            const re = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+            return re.test(email);
+        }
+
+        // Cargar elementos desde localStorage
+        function loadItemsFromStorage() {
+            const items = localStorage.getItem('crudItems');
+            if (items) {
+                appState.items = JSON.parse(items);
+            } else {
+                // Datos de ejemplo
+                appState.items = [
+                    { id: 1, name: 'Laptop', description: 'Laptop de 15 pulgadas', price: 899.99, category: 'Electrónica' },
+                    { id: 2, name: 'Camisa', description: 'Camisa de algodón', price: 29.99, category: 'Ropa' },
+                    { id: 3, name: 'Silla de oficina', description: 'Silla ergonómica', price: 199.99, category: 'Hogar' }
+                ];
+                saveItemsToStorage();
+            }
+        }
+
+        // Guardar elementos en localStorage
+        function saveItemsToStorage() {
+            localStorage.setItem('crudItems', JSON.stringify(appState.items));
+        }
+
+        // Renderizar elementos en la tabla
+        function renderItems() {
+            const tableBody = elements.itemsTableBody;
+            tableBody.innerHTML = '';
+            
+            if (appState.items.length === 0) {
+                tableBody.innerHTML = `
+                    <tr>
+                        <td colspan="6" style="text-align: center; padding: 30px;">
+                            No hay productos registrados. ¡Agrega tu primer producto!
+                        </td>
+                    </tr>
+                `;
+                return;
+            }
+            
+            appState.items.forEach(item => {
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td>${item.id}</td>
+                    <td>${item.name}</td>
+                    <td>${item.description || '-'}</td>
+                    <td>$${item.price.toFixed(2)}</td>
+                    <td>${item.category}</td>
+                    <td class="actions">
+                        <button class="btn-info edit-btn" data-id="${item.id}">
+                            <i class="fas fa-edit"></i> Editar
+                        </button>
+                        <button class="btn-error delete-btn" data-id="${item.id}">
+                            <i class="fas fa-trash"></i> Eliminar
+                        </button>
+                    </td>
+                `;
+                
+                tableBody.appendChild(row);
+            });
+            
+            // Agregar event listeners a los botones de acción
+            document.querySelectorAll('.edit-btn').forEach(btn => {
+                btn.addEventListener('click', (e) => {
+                    const id = parseInt(e.target.closest('button').dataset.id);
+                    editItem(id);
+                });
+            });
+            
+            document.querySelectorAll('.delete-btn').forEach(btn => {
+                btn.addEventListener('click', (e) => {
+                    const id = parseInt(e.target.closest('button').dataset.id);
+                    deleteItem(id);
+                });
+            });
+        }
+
+        // Abrir modal para agregar/editar elemento
+        function openItemModal(itemId = null) {
+            elements.itemForm.reset();
+            clearItemErrors();
+            
+            if (itemId) {
+                // Modo edición
+                elements.modalTitle.textContent = 'Editar Producto';
+                elements.itemId.value = itemId;
+                
+                // Buscar elemento
+                const item = appState.items.find(i => i.id === itemId);
+                if (item) {
+                    elements.itemName.value = item.name;
+                    elements.itemDescription.value = item.description || '';
+                    elements.itemPrice.value = item.price;
+                    elements.itemCategory.value = item.category;
+                }
+            } else {
+                // Modo agregar
+                elements.modalTitle.textContent = 'Agregar Producto';
+                elements.itemId.value = '';
+            }
+            
+            elements.itemModal.classList.remove('hidden');
+        }
+
+        // Cerrar modal
+        function closeItemModal() {
+            elements.itemModal.classList.add('hidden');
+        }
+
+        // Manejar envío del formulario de elemento
+        function handleItemSubmit(e) {
+            e.preventDefault();
+            clearItemErrors();
+            
+            // Obtener valores
+            const id = elements.itemId.value;
+            const name = elements.itemName.value.trim();
+            const description = elements.itemDescription.value.trim();
+            const price = parseFloat(elements.itemPrice.value);
+            const category = elements.itemCategory.value;
+            
+            // Validaciones
+            let isValid = true;
+            
+            if (!name) {
+                showItemError('item-name-error', 'El nombre es obligatorio');
+                isValid = false;
+            }
+            
+            if (!price || price <= 0) {
+                showItemError('item-price-error', 'El precio debe ser mayor a 0');
+                isValid = false;
+            }
+            
+            if (!isValid) return;
+            
+            if (id) {
+                // Editar elemento existente
+                updateItem(parseInt(id), { name, description, price, category });
+            } else {
+                // Crear nuevo elemento
+                createItem({ name, description, price, category });
+            }
+        }
+
+        // Crear nuevo elemento
+        function createItem(itemData) {
+            const newId = appState.items.length > 0 
+                ? Math.max(...appState.items.map(i => i.id)) + 1 
+                : 1;
+            
+            const newItem = {
+                id: newId,
+                ...itemData
+            };
+            
+            appState.items.push(newItem);
+            saveItemsToStorage();
+            renderItems();
+            closeItemModal();
+            showAlert('success', 'Producto creado correctamente');
+        }
+
+        // Actualizar elemento existente
+        function updateItem(id, itemData) {
+            const index = appState.items.findIndex(i => i.id === id);
+            if (index !== -1) {
+                appState.items[index] = { id, ...itemData };
+                saveItemsToStorage();
+                renderItems();
+                closeItemModal();
+                showAlert('success', 'Producto actualizado correctamente');
+            }
+        }
+
+        // Editar elemento
+        function editItem(id) {
+            openItemModal(id);
+        }
+
+        // Eliminar elemento
+        function deleteItem(id) {
+            if (confirm('¿Estás seguro de que quieres eliminar este producto?')) {
+                const index = appState.items.findIndex(i => i.id === id);
+                if (index !== -1) {
+                    appState.items.splice(index, 1);
+                    saveItemsToStorage();
+                    renderItems();
+                    showAlert('success', 'Producto eliminado correctamente');
+                }
+            }
+        }
+
+        // Mostrar error en formulario de elemento
+        function showItemError(fieldId, message) {
+            const errorElement = document.getElementById(fieldId);
+            errorElement.textContent = message;
+            errorElement.style.display = 'block';
+        }
+
+        // Limpiar errores del formulario de elemento
+        function clearItemErrors() {
+            const errorElements = document.querySelectorAll('#item-form .error-message');
+            errorElements.forEach(el => {
+                el.textContent = '';
+                el.style.display = 'none';
+            });
+        }
+
+        // Mostrar alerta
+        function showAlert(type, message) {
+            // Eliminar alertas anteriores
+            const existingAlert = elements.alertContainer.querySelector('.alert');
+            if (existingAlert) {
+                existingAlert.remove();
+            }
+            
+            // Crear nueva alerta
+            const alert = document.createElement('div');
+            alert.className = `alert alert-${type}`;
+            alert.innerHTML = `
+                <i class="fas fa-${type === 'success' ? 'check-circle' : 'exclamation-circle'}"></i>
+                ${message}
+            `;
+            
+            elements.alertContainer.appendChild(alert);
+            
+            // Mostrar alerta
+            alert.style.display = 'block';
+            
+            // Ocultar después de 5 segundos
+            setTimeout(() => {
+                alert.style.opacity = '0';
+                alert.style.transition = 'opacity 0.5s ease';
+                setTimeout(() => {
+                    if (alert.parentNode) {
+                        alert.parentNode.removeChild(alert);
+                    }
+                }, 500);
+            }, 5000);
+        }
+    </script>
+</body>
+</html>
